@@ -8,8 +8,13 @@ const Todo = () => {
     const [input,setInput]=useState("");
 
     const handelSubmit =()=>{
-        (t)=>setTodos([...t,{text:input,Id:new Date().now}]);
+        if (!input.trim()) return;
+
+        setTodos((t)=>[...t,{text:input,Id:Date.now()}]);
         setInput("");
+
+       
+}
 
         useEffect(()=>{
             localStorage.setItem('todos',JSON.stringify(todos));
@@ -23,17 +28,24 @@ const Todo = () => {
             }
         }
         ,[]);
-}
+     
+        const closeTodo =(id)=>{
+          setTodos(t=>t.filter(todo=>todo.Id!=id));
+        }
   return (
     <div className='container'>
         <input type="text" placeholder='New todo' value={input} onChange={e=>{setInput(e.target.value)}}  />
-        <button onClick={handelSubmit}>Submit</button>
+        <button onClick={()=>handelSubmit()}>Submit</button>
 
-        <div className='todos-list'>
-            <ul>
+        <ul className='todos-list'>
+             {todos.map(todo=>(
                 
-            </ul>
-        </div>
+                <li className='todo' key={todo.Id}>
+                    <span>{todo.text}</span>
+                    <button className='close' onClick={()=>(closeTodo(todo.Id))} >x</button>
+                </li>
+             ))}
+        </ul>
     </div>
   )
 }
